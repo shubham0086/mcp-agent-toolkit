@@ -1,0 +1,70 @@
+/**
+ * MCP Agent Toolkit Server
+ *
+ * Exposes agent-kernel tools (blackboard, SCAR memory, response cache)
+ * as MCP-standard tools any Claude or GPT agent can call.
+ *
+ * Transport: stdio (standard MCP pattern — works with Claude Desktop,
+ * Claude Code, and any MCP-compatible client)
+ */
+import { Server }           from '@modelcontextprotocol/sdk/server/index.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import {
+    CallToolRequestSchema,
+    ListToolsRequestSchema,
+} from '@modelcontextprotocol/sdk/types.js';
+import { mkdirSync, existsSync } from 'fs';
+import { join, dirname }    from 'path';
+import { fileURLToPath }    from 'url';
+
+import { openDb }           from './db.js';
+import { blackboardTools, handleBlackboard } from './tools/blackboard.js';
+import { scarTools, handleScars }            from './tools/scars.js';
+import { cacheTools, handleCache }           from './tools/cache.js';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const DATA_DIR  = join(__dirname, '..', 'data');
+
+if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
+
+const db     = openDb(join(DATA_DIR, 'toolkit.db'));
+const server = new Server(
+    { name: 'mcp-agent-toolkit', version: '1.0.0' },
+    { capabilities: { tools: {} } }
+);
+
+const ALL_TOOLS = [...blackboardTools, ...scarTools, ...cacheTools];
+
+server.setRequestHandler(ListToolsRequestSchema, async () => ({
+    tools: ALL_TOOLS,
+}));
+
+server.setRequestHandler(CallToolRequestSchema, async (request) => {
+    const { name, arguments: args } = request.params;
+
+    try {
+        let result;
+
+        if (name.startsWith('blackboard_')) {
+            result = handleBlackboard(db, name, args);
+        } else if (name.startsWith('scar_')) {
+            result = handleScars(db, name, args);
+        } else if (name.startsWith('cache_')) {
+            result = handleCache(db, name, args);
+        } else {
+            throw new Error(`Unknown tool: ${name}`);
+        }
+
+        return {
+            content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+        };
+    } catch (err) {
+        return {
+            content: [{ type: 'text', text: `Error: ${err.message}` }],
+            isError: true,
+        };
+    }
+});
+
+const transport = new StdioServerTransport();
+await server.connect(transport);

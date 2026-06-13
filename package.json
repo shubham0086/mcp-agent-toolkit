@@ -1,0 +1,21 @@
+{
+  "name": "mcp-agent-toolkit",
+  "version": "1.0.0",
+  "description": "MCP server exposing agent-kernel tools: blackboard state, SCAR failure lookup, LLM routing, and response cache",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --forceExit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  },
+  "jest": {
+    "transform": {},
+    "testEnvironment": "node"
+  }
+}
