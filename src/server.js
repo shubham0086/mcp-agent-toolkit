@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * MCP Agent Toolkit Server
  *
@@ -5,7 +6,12 @@
  * as MCP-standard tools any Claude or GPT agent can call.
  *
  * Transport: stdio (standard MCP pattern — works with Claude Desktop,
- * Claude Code, and any MCP-compatible client)
+ * Claude Code, and any MCP-compatible client). This file is the bin target,
+ * so it is launchable via `npx github:shubham0086/mcp-agent-toolkit`.
+ *
+ * Storage: SQLite at <pkg>/data/toolkit.db by default. Set
+ * MCP_AGENT_TOOLKIT_DATA_DIR to a stable path to make memory persist across
+ * runs (recommended when launched via npx, whose package dir is ephemeral).
  */
 import { Server }           from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -23,7 +29,7 @@ import { scarTools, handleScars }            from './tools/scars.js';
 import { cacheTools, handleCache }           from './tools/cache.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const DATA_DIR  = join(__dirname, '..', 'data');
+const DATA_DIR  = process.env.MCP_AGENT_TOOLKIT_DATA_DIR || join(__dirname, '..', 'data');
 
 if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
 

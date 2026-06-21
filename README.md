@@ -14,28 +14,52 @@ Connects the three core reliability patterns from 18 months of building producti
 | **SCAR Memory** | `scar_lookup`, `scar_record` | Repeated failure prevention — find the known fix before retrying |
 | **Response Cache** | `cache_get`, `cache_set` | Stop paying twice for identical LLM requests |
 
-## Quick start
+## Part of The Machine OS
+
+This repo is a **spoke** of [The Machine OS](https://github.com/shubham0086/the-machine-os): it
+backs the `~~scar-memory` and `~~blackboard` connectors that supercharge the `/debug`,
+`/incident-response`, and `/agent-design` skills.
+
+**Prerequisite:** Node.js **22.5+** (`node:sqlite` is built in from 22.5; on recent versions it
+runs without a flag and just prints an experimental warning to stderr, which does not affect the
+stdio protocol).
+
+### Option A — install via the Machine OS plugin (recommended for Claude Code)
 
 ```bash
-npm install
-npm start
+/plugin marketplace add shubham0086/the-machine-os
+/plugin install ai-engineering-tools@machine-os
+/reload-plugins
 ```
 
-The server runs on stdio — standard MCP transport that works with Claude Desktop, Claude Code, and any MCP-compatible client.
+This launches the server for you (as the `agent-memory` MCP server) — no manual config.
 
-### Use with Claude Desktop
+### Option B — point any MCP client at it directly
 
-Add to your `claude_desktop_config.json`:
+Works in Claude Desktop, Cursor, Windsurf, Cline, Zed, or any `mcp.json` client. No clone needed;
+`npx` fetches and runs it:
 
 ```json
 {
   "mcpServers": {
-    "agent-toolkit": {
-      "command": "node",
-      "args": ["/path/to/mcp-agent-toolkit/src/server.js"]
+    "agent-memory": {
+      "command": "npx",
+      "args": ["-y", "github:shubham0086/mcp-agent-toolkit"],
+      "env": { "MCP_AGENT_TOOLKIT_DATA_DIR": "/abs/path/to/persist" }
     }
   }
 }
+```
+
+`MCP_AGENT_TOOLKIT_DATA_DIR` is optional but recommended under `npx`: it points the SQLite store
+at a stable path so blackboard state and SCAR memory survive across runs (the npx package dir is
+ephemeral). Omit it and storage falls back to the package's own `data/` dir.
+
+### Local dev
+
+```bash
+npm install
+npm start    # runs the stdio server from this checkout
 ```
 
 ## Tool reference
