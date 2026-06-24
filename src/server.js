@@ -27,6 +27,7 @@ import { openDb }           from './db.js';
 import { blackboardTools, handleBlackboard } from './tools/blackboard.js';
 import { scarTools, handleScars }            from './tools/scars.js';
 import { cacheTools, handleCache }           from './tools/cache.js';
+import { infoTools, handleInfo }             from './tools/info.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR  = process.env.MCP_AGENT_TOOLKIT_DATA_DIR || join(__dirname, '..', 'data');
@@ -34,12 +35,13 @@ const DATA_DIR  = process.env.MCP_AGENT_TOOLKIT_DATA_DIR || join(__dirname, '..'
 if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
 
 const db     = openDb(join(DATA_DIR, 'toolkit.db'));
+const SPOKE  = { name: 'mcp-agent-toolkit', version: '1.1.0' };
 const server = new Server(
-    { name: 'mcp-agent-toolkit', version: '1.0.0' },
+    { name: SPOKE.name, version: SPOKE.version },
     { capabilities: { tools: {} } }
 );
 
-const ALL_TOOLS = [...blackboardTools, ...scarTools, ...cacheTools];
+const ALL_TOOLS = [...blackboardTools, ...scarTools, ...cacheTools, ...infoTools];
 
 server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: ALL_TOOLS,
@@ -57,6 +59,12 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             result = handleScars(db, name, args);
         } else if (name.startsWith('cache_')) {
             result = handleCache(db, name, args);
+        } else if (name === 'toolkit_info') {
+            result = handleInfo(name, {
+                name: SPOKE.name,
+                version: SPOKE.version,
+                toolNames: ALL_TOOLS.map(t => t.name),
+            });
         } else {
             throw new Error(`Unknown tool: ${name}`);
         }

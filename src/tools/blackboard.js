@@ -16,6 +16,7 @@ export const blackboardTools = [
             },
             required: ["run_id", "agent", "key", "value"],
         },
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
     {
         name: "blackboard_read",
@@ -29,6 +30,7 @@ export const blackboardTools = [
             },
             required: ["run_id", "agent", "key"],
         },
+        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     {
         name: "blackboard_list",
@@ -41,6 +43,7 @@ export const blackboardTools = [
             },
             required: ["run_id", "agent"],
         },
+        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
 ];
 

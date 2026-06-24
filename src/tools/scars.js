@@ -17,6 +17,7 @@ export const scarTools = [
             },
             required: ["agent", "error_type"],
         },
+        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     {
         name: "scar_record",
@@ -31,6 +32,7 @@ export const scarTools = [
             },
             required: ["agent", "error_type", "resolution"],
         },
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
 ];
 

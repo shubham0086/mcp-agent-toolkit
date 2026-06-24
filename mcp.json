@@ -1,0 +1,30 @@
+{
+  "//": "Cross-runtime registration example for the mcp-agent-toolkit stdio MCP spoke. Copy the relevant block into your client's MCP config. These are EXAMPLES, not loaded by the server.",
+
+  "//cursor": "Cursor: .cursor/mcp.json (project) or ~/.cursor/mcp.json (global). Uses the same mcpServers shape shown below.",
+  "//cline": "Cline (VS Code): cline_mcp_settings.json. Uses the same mcpServers shape shown below.",
+  "//codex": "Codex CLI: ~/.codex/config.toml uses TOML, not JSON. Equivalent entry shown at the bottom of this file under //codex-toml.",
+  "//data-dir": "Set MCP_AGENT_TOOLKIT_DATA_DIR to a stable path so SQLite memory persists across npx runs (the npx package dir is ephemeral).",
+
+  "mcpServers": {
+    "mcp-agent-toolkit": {
+      "command": "npx",
+      "args": ["-y", "github:shubham0086/mcp-agent-toolkit"],
+      "env": {
+        "MCP_AGENT_TOOLKIT_DATA_DIR": "/path/to/persistent/data"
+      }
+    }
+  },
+
+  "//local-checkout": "To run from a local clone instead of npx, use the node entry below in place of the npx one above.",
+  "//local-example": {
+    "mcpServers": {
+      "mcp-agent-toolkit": {
+        "command": "node",
+        "args": ["src/server.js"]
+      }
+    }
+  },
+
+  "//codex-toml": "[mcp_servers.mcp-agent-toolkit]\ncommand = \"npx\"\nargs = [\"-y\", \"github:shubham0086/mcp-agent-toolkit\"]\n[mcp_servers.mcp-agent-toolkit.env]\nMCP_AGENT_TOOLKIT_DATA_DIR = \"/path/to/persistent/data\""
+}

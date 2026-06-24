@@ -12,6 +12,7 @@ export const cacheTools = [
             },
             required: ["messages", "model"],
         },
+        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     {
         name: "cache_set",
@@ -26,6 +27,7 @@ export const cacheTools = [
             },
             required: ["messages", "model", "response"],
         },
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
 ];
 
