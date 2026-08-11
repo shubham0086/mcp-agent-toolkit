@@ -5,7 +5,14 @@
 export const blackboardTools = [
     {
         name: "blackboard_write",
-        description: "Write an agent artifact to the shared blackboard. Use this to persist any agent output so downstream agents can read it.",
+        description:
+            "Write an agent artifact to the shared blackboard so downstream agents can read it " +
+            "without direct coupling. Use this to persist any agent output that another agent " +
+            "in the pipeline needs: research briefs, audit reports, extracted data, intermediate " +
+            "analysis. Each write is append-only (never overwrites); blackboard_read returns the " +
+            "latest by insertion order. Use blackboard_list first to discover what keys an agent " +
+            "has already written. Example: blackboard_write({run_id:'run-42', agent:'researcher', " +
+            "key:'research_brief', value:{summary:'...', sources:[...]}}).",
         inputSchema: {
             type: "object",
             properties: {
@@ -20,13 +27,18 @@ export const blackboardTools = [
     },
     {
         name: "blackboard_read",
-        description: "Read the latest artifact from the blackboard for a given run, agent, and key.",
+        description:
+            "Read the latest artifact from the blackboard for a given run, agent, and key. " +
+            "Returns null if no artifact matches. Use this to retrieve a specific artifact a " +
+            "downstream agent needs (e.g. the synthesis agent reading the researcher's " +
+            "'research_brief'). If you don't know which keys exist, call blackboard_list first. " +
+            "Returns the value object as originally written; no transformation.",
         inputSchema: {
             type: "object",
             properties: {
-                run_id: { type: "string" },
-                agent:  { type: "string" },
-                key:    { type: "string" },
+                run_id: { type: "string", description: "The pipeline run id the artifact belongs to." },
+                agent:  { type: "string", description: "The agent that wrote the artifact." },
+                key:    { type: "string", description: "The artifact key to read." },
             },
             required: ["run_id", "agent", "key"],
         },
@@ -34,12 +46,17 @@ export const blackboardTools = [
     },
     {
         name: "blackboard_list",
-        description: "List all artifact keys written by a specific agent in a run.",
+        description:
+            "List all artifact keys written by a specific agent in a run. Use this to discover " +
+            "what artifacts are available before reading them with blackboard_read. Returns an " +
+            "array of key strings (empty if the agent has written nothing). Example: " +
+            "blackboard_list({run_id:'run-42', agent:'researcher'}) -> ['research_brief', 'sources']. " +
+            "Does not return artifact values, only their keys.",
         inputSchema: {
             type: "object",
             properties: {
-                run_id: { type: "string" },
-                agent:  { type: "string" },
+                run_id: { type: "string", description: "The pipeline run id to list keys for." },
+                agent:  { type: "string", description: "The agent whose artifacts to list." },
             },
             required: ["run_id", "agent"],
         },
